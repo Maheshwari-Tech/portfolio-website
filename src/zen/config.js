@@ -22,7 +22,7 @@ export const ZEN = {
   // Site entry registered in UltimateBackend (content/sites.json). See docs/ZEN_PAYMENTS.md.
   siteSlug: process.env.REACT_APP_ZEN_SITE_SLUG || 'zen-journal',
   // Same API the tech-lead.in portfolio uses for Razorpay (api.tech-lead.in, route /ub).
-  apiBase: (process.env.REACT_APP_ZEN_API_BASE || 'https://api.tech-lead.in/ub').replace(/\/$/, ''),
+  apiBase: (process.env.REACT_APP_ZEN_API_BASE || 'https://portfolio-sanjay-h9fcbcg6debmauhy.centralindia-01.azurewebsites.net').replace(/\/$/, ''),
 
   product: {
     name: 'ZEN 2027 · Weekly Journal',
