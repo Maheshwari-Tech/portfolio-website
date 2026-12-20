@@ -42,6 +42,7 @@ function Order() {
   const [promoInput, setPromoInput] = useState('');
   const [promo, setPromo] = useState(null); // { code, percent }
   const [promoNote, setPromoNote] = useState('');
+  const [promoOpen, setPromoOpen] = useState(false);
   const [state, setState] = useState('idle'); // idle | creating | checkout | verifying | success | error
   const [message, setMessage] = useState('');
   const [receipt, setReceipt] = useState('');
@@ -187,10 +188,13 @@ function Order() {
         ))}
       </fieldset>
 
-      <div className="zen-promo">
+      {!promoOpen && !promo && (
+        <button type="button" className="zen-promo-link" onClick={() => setPromoOpen(true)}>Have a promo code?</button>
+      )}
+      {(promoOpen || promo) && <div className="zen-promo">
         <label htmlFor="zen-promo-input">Promo code</label>
         <div>
-          <input id="zen-promo-input" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} disabled={busy || !!promo}
+          <input id="zen-promo-input" autoFocus value={promoInput} onChange={(e) => setPromoInput(e.target.value)} disabled={busy || !!promo}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(); } }} autoComplete="off" autoCapitalize="characters" spellCheck="false" />
           {promo
             ? <button type="button" className="zen-promo-btn" onClick={clearPromo} disabled={busy}>Remove</button>
@@ -198,7 +202,7 @@ function Order() {
         </div>
         {promo && <p className="zen-promo-ok">{promo.code} applied — {promo.percent}% off</p>}
         {promoNote && <p className="zen-message is-error">{promoNote}</p>}
-      </div>
+      </div>}
 
       <dl className="zen-total">
         <div><dt>{option.label}</dt><dd>{inr(price)}</dd></div>
