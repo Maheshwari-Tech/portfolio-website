@@ -234,15 +234,22 @@ function Ask() {
     e.preventDefault();
     if (f.name.trim().length < 2 || f.contact.trim().length < 5 || f.message.trim().length < 5) { setStatus('error'); return; }
     setStatus('sending');
-    const isEmail = f.contact.includes('@');
+    const contact = f.contact.trim();
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
     try {
-      const r = await fetch(`${ZEN.apiBase}/v1/sites/${ZEN.siteSlug}/enquiries`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data: { name: f.name.trim(), message: f.message.trim(), category: 'ZEN question',
-          ...(isEmail ? { email: f.contact.trim() } : { phone: f.contact.trim() }) } }),
+      // Same endpoint the tech-lead.in contact forms use, so it lands in the admin Queries list.
+      const r = await fetch(`${ZEN.apiBase}/submissions`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+        body: JSON.stringify({
+          type: 'contact', source_website: window.location.origin, title: 'ZEN question', category: 'ZEN question',
+          name: f.name.trim(), ...(isEmail ? { email: contact } : {}),
+          message: `${f.message.trim()}\n\nContact: ${contact}`,
+        }),
       });
       setStatus(r.ok ? 'sent' : 'error');
-    } catch { setStatus('error'); }
+    } catch { setStatus('error'); } finally { clearTimeout(timer); }
   }
   if (status === 'sent') return <p className="zen-ask-done">Thank you — Shalini will get back to you soon ♡</p>;
   return (
@@ -252,7 +259,7 @@ function Ask() {
       <label>Phone or email<input value={f.contact} onChange={set('contact')} autoComplete="email" /></label>
       <label>Your question<textarea rows="3" value={f.message} onChange={set('message')} /></label>
       <button className="zen-btn" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send question'}</button>
-      {status === 'error' && <p className="zen-message is-error">Please fill every field, then try again.</p>}
+      {status === 'error' && <p className="zen-message is-error">That did not go through. Please check every field and try again.</p>}
     </form>
   );
 }
