@@ -80,6 +80,8 @@ export function openCheckout({ order, onSuccess, onFailure, onDismiss }) {
   let failed = false;
   const checkout = new window.Razorpay({
     ...order,
+    name: 'ZEN by Shalini',
+    description: 'ZEN 2027 Weekly Journal',
     theme: { color: ZEN.checkoutColor },
     handler: (payment) => {
       submitted = true;
