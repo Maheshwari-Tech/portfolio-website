@@ -140,3 +140,7 @@ body:has(.zen) { margin: 0; background: #f7f1e4; }
 .zen-total dt, .zen-total dd { margin: 0; }
 .zen-total .is-discount { color: #4d7a3a; font-weight: 600; }
 .zen-total .is-grand { border-top: 1px solid var(--line); padding-top: 8px; font-weight: 700; font-size: 1.05rem; }
+
+.zen-ask { margin-top: 36px; }
+.zen-ask h3 { font: 600 1.15rem 'Cormorant Garamond', serif; margin: 0 0 4px; }
+.zen-ask-done { margin-top: 36px; font-weight: 600; color: #4d7a3a; }

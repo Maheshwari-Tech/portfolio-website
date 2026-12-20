@@ -70,10 +70,14 @@ function Order() {
     return () => observer.disconnect();
   }, []);
 
-  const valid = useMemo(() => {
-    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
-    return form.name.trim().length >= 2 && emailOk && form.phone.replace(/\D/g, '').length >= 10 && form.address.trim().length >= 8 && /^\d{6}$/.test(form.pincode.trim());
-  }, [form]);
+  function firstProblem() {
+    if (form.name.trim().length < 2) return 'Please enter your full name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return 'Please enter a valid email address.';
+    if (form.phone.replace(/\D/g, '').length < 10) return 'Please enter a 10-digit phone number.';
+    if (form.address.trim().length < 8) return 'Please enter your full delivery address.';
+    if (!/^\d{6}$/.test(form.pincode.trim())) return 'Please enter a 6-digit pincode.';
+    return '';
+  }
 
   function applyPromo() {
     const code = promoInput.trim().toUpperCase();
@@ -98,7 +102,9 @@ function Order() {
 
   async function pay(event) {
     event.preventDefault();
-    if (!price || !valid || busy) return;
+    if (!price || busy) return;
+    const problem = firstProblem();
+    if (problem) { setState('error'); setMessage(problem); return; }
     setMessage('');
     const customer = { name: form.name.trim(), email: form.email.trim().toLowerCase(), phone: form.phone.trim() };
     const address = `${form.address.trim().replace(/\s+/g, ' ')} - ${form.pincode.trim()}`.slice(0, 240);
@@ -210,12 +216,43 @@ function Order() {
         <div className="is-grand"><dt>Total</dt><dd>{inr(total)}</dd></div>
       </dl>
 
-      <button className="zen-btn zen-pay" type="submit" disabled={!valid || busy}>
+      <button className="zen-btn zen-pay" type="submit" disabled={busy}>
         {busy ? 'Please wait…' : `Pay ${inr(total)} securely`}
       </button>
 
       <p className="zen-secure">Secure checkout by Razorpay. Your card or UPI details never touch this website.</p>
       {message && <p className={`zen-message ${state === 'error' ? 'is-error' : ''}`} role="status">{message}</p>}
+    </form>
+  );
+}
+
+function Ask() {
+  const [f, setF] = useState({ name: '', contact: '', message: '' });
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
+  async function send(e) {
+    e.preventDefault();
+    if (f.name.trim().length < 2 || f.contact.trim().length < 5 || f.message.trim().length < 5) { setStatus('error'); return; }
+    setStatus('sending');
+    const isEmail = f.contact.includes('@');
+    try {
+      const r = await fetch(`${ZEN.apiBase}/v1/sites/${ZEN.siteSlug}/enquiries`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: { name: f.name.trim(), message: f.message.trim(), category: 'ZEN question',
+          ...(isEmail ? { email: f.contact.trim() } : { phone: f.contact.trim() }) } }),
+      });
+      setStatus(r.ok ? 'sent' : 'error');
+    } catch { setStatus('error'); }
+  }
+  if (status === 'sent') return <p className="zen-ask-done">Thank you — Shalini will get back to you soon ♡</p>;
+  return (
+    <form className="zen-form zen-ask" onSubmit={send} noValidate>
+      <h3>Still have a question?</h3>
+      <label>Your name<input value={f.name} onChange={set('name')} autoComplete="name" /></label>
+      <label>Phone or email<input value={f.contact} onChange={set('contact')} autoComplete="email" /></label>
+      <label>Your question<textarea rows="3" value={f.message} onChange={set('message')} /></label>
+      <button className="zen-btn" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send question'}</button>
+      {status === 'error' && <p className="zen-message is-error">Please fill every field, then try again.</p>}
     </form>
   );
 }
@@ -328,6 +365,7 @@ export default function ZenPage() {
         <section className="zen-faq">
           <h2 className="zen-script">good to know</h2>
           {faqs.map(([q, a]) => (<details key={q}><summary>{q}</summary><p>{a}</p></details>))}
+          <Ask />
         </section>
       </main>
 
