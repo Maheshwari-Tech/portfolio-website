@@ -1,1 +1,5 @@
 node_modules
+
+# local env files (promo codes live here, never commit them)
+.env.local
+.env.*.local

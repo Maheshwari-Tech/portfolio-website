@@ -6,6 +6,7 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "postbuild": "node -e \"const fs=require('fs');fs.mkdirSync('build/zen',{recursive:true});fs.copyFileSync('build/index.html','build/zen/index.html')\"",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

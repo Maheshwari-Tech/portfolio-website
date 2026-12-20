@@ -106,6 +106,7 @@ function Header({ route, setRoute }) {
           <a href="/#skills" onClick={() => setOpen(false)}>Skills</a>
           <a className={route === '/beyond-tech' ? 'active' : ''} href="/beyond-tech" onClick={(event) => { event.preventDefault(); setOpen(false); navigateTo('/beyond-tech', setRoute); }}>Beyond Tech</a>
           <a href="/#contact" onClick={() => setOpen(false)}>Contact</a>
+          <a href="/zen">ZEN Journal</a>
           <a className="nav-resume" href="/resume.pdf" target="_blank" rel="noreferrer">View resume <i className="fa-solid fa-download" aria-hidden="true" /></a>
         </nav>
       </div>
