@@ -71,7 +71,7 @@ function Order() {
 
   const valid = useMemo(() => {
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
-    return form.name.trim().length >= 2 && emailOk && form.address.trim().length >= 8 && /^\d{6}$/.test(form.pincode.trim());
+    return form.name.trim().length >= 2 && emailOk && form.phone.replace(/\D/g, '').length >= 10 && form.address.trim().length >= 8 && /^\d{6}$/.test(form.pincode.trim());
   }, [form]);
 
   function applyPromo() {
@@ -170,7 +170,7 @@ function Order() {
       <div className="zen-form-grid">
         <label>Full name<input value={form.name} onChange={set('name')} autoComplete="name" required /></label>
         <label>Email<input type="email" value={form.email} onChange={set('email')} autoComplete="email" required /></label>
-        <label>Phone (optional)<input type="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" /></label>
+        <label>Phone<input type="tel" required value={form.phone} onChange={set('phone')} autoComplete="tel" /></label>
         <label>Pincode<input inputMode="numeric" maxLength={6} value={form.pincode} onChange={set('pincode')} autoComplete="postal-code" required /></label>
         <label className="zen-wide">Delivery address<textarea rows={3} maxLength={200} value={form.address} onChange={set('address')} autoComplete="street-address" required /></label>
       </div>
