@@ -211,7 +211,7 @@ function Order() {
       </div>}
 
       <dl className="zen-total">
-        <div><dt>{option.label}</dt><dd>{inr(price)}</dd></div>
+        {promo && <div><dt>{option.label}</dt><dd>{inr(price)}</dd></div>}
         {promo && <div className="is-discount"><dt>Promo {promo.code} (−{promo.percent}%)</dt><dd>−{inr(discount)}</dd></div>}
         <div className="is-grand"><dt>Total</dt><dd>{inr(total)}</dd></div>
       </dl>
@@ -280,9 +280,6 @@ export default function ZenPage() {
       <header className="zen-nav">
         <a href="#top" className="zen-logo">ZEN</a>
         <nav>
-          <a href="#story">Story</a>
-          <a href="#inside">Inside</a>
-          <a href="#paper">Quality</a>
           <a href="#order" className="zen-nav-cta">Get yours</a>
         </nav>
       </header>
@@ -294,8 +291,7 @@ export default function ZenPage() {
             <h1 className="zen-script">Calm mind,<br />clear plan,<br />kind heart.</h1>
             <p className="zen-lede">A weekly journal for the “daily journaling just isn’t for me” kind of person. One week at a time — no pressure to be perfect, just a little more intentional.</p>
             <div className="zen-actions">
-              <a className="zen-btn" href="#order">Get my ZEN</a>
-              <a className="zen-link" href="#story">Watch the story →</a>
+              <a className="zen-btn zen-btn-lg" href="#order">Get yours</a>
             </div>
           </div>
           <div className="zen-hero-art">
@@ -333,7 +329,6 @@ export default function ZenPage() {
             <ul>
               {inside.map(([title, text]) => (<li key={title}><strong>{title}</strong><span>{text}</span></li>))}
             </ul>
-            <p className="zen-specs">2027 · B5 size · 100+ GSM pages · a planning spread and a notes page for every week · a short “before you begin” guide</p>
           </div>
           <div className="zen-inside-art">
             <img className="zen-b5" src="/zen/p9.jpg" alt="Week planner spread with affirmation, priorities, appointments, finance, health and heart space" width="900" height="1271" loading="lazy" />
@@ -348,7 +343,6 @@ export default function ZenPage() {
           <ul>
             {ZEN.paper.map(([big, small]) => (<li key={big}><b>{big}</b><span>{small}</span></li>))}
           </ul>
-          <p className="zen-paper-note">Thick 100+ GSM pages and a handy B5 size — big enough to plan a whole week, small enough to carry everywhere.</p>
         </section>
 
         <section className="zen-order" id="order">
@@ -356,7 +350,7 @@ export default function ZenPage() {
             <div className="zen-order-head">
               <p className="zen-label">GET YOURS</p>
               <h2 className="zen-script">ZEN 2027</h2>
-              <p>{inr(ZEN.product.options[0].priceInr)} for one, {inr(ZEN.product.options[1].priceInr)} for two. Keep one, gift one. Calm mind, clear plan, kind heart.</p>
+              <p>Choose your set. Keep one, gift one.</p>
             </div>
             <Order />
           </div>
@@ -370,7 +364,7 @@ export default function ZenPage() {
       </main>
 
       <footer className="zen-footer">
-        <p className="zen-script">want one? ♡</p>
+        <a className="zen-btn zen-btn-lg" href="#order">Get yours</a>
         <p><a href="https://shalinithebaria.com">shalinithebaria.com</a> · <a href={`mailto:${ZEN.contactEmail}`}>{ZEN.contactEmail}</a>{ZEN.instagramUrl ? <> · <a href={ZEN.instagramUrl}>Instagram</a></> : null}</p>
         <p className="zen-fine">© Shalini Thebaria. Payments processed by Razorpay.</p>
       </footer>

@@ -144,3 +144,11 @@ body:has(.zen) { margin: 0; background: #f7f1e4; }
 .zen-ask { margin-top: 36px; }
 .zen-ask h3 { font: 600 1.15rem 'Cormorant Garamond', serif; margin: 0 0 4px; }
 .zen-ask-done { margin-top: 36px; font-weight: 600; color: #4d7a3a; }
+
+/* One focus: the Get yours button */
+.zen-btn-lg { font-size: 1.2rem; padding: 21px 56px; letter-spacing: .02em; box-shadow: 0 0 0 6px rgba(141, 113, 32, .16), 0 18px 38px rgba(90, 68, 30, .38); animation: zen-glow 2.8s ease-in-out infinite; }
+@keyframes zen-glow { 0%, 100% { box-shadow: 0 0 0 5px rgba(141, 113, 32, .14), 0 18px 38px rgba(90, 68, 30, .36); } 50% { box-shadow: 0 0 0 12px rgba(141, 113, 32, .08), 0 18px 38px rgba(90, 68, 30, .4); } }
+@media (prefers-reduced-motion: reduce) { .zen-btn-lg { animation: none; } }
+.zen-nav-cta { font-size: 1rem; padding: 13px 32px; font-weight: 700; box-shadow: 0 8px 20px rgba(90, 68, 30, .28); }
+.zen-footer .zen-btn-lg { margin-bottom: 18px; }
+@media (max-width: 640px) { .zen-hero .zen-btn-lg { display: block; text-align: center; } }
