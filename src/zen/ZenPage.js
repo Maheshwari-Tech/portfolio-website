@@ -229,10 +229,15 @@ function Order() {
 function Ask() {
   const [f, setF] = useState({ name: '', contact: '', message: '' });
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const [note, setNote] = useState('');
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   async function send(e) {
     e.preventDefault();
-    if (f.name.trim().length < 2 || f.contact.trim().length < 5 || f.message.trim().length < 5) { setStatus('error'); return; }
+    const missing = f.name.trim().length < 2 ? 'Please enter your name.'
+      : f.contact.trim().length < 5 ? 'Please enter your phone number or email.'
+      : f.message.trim().length < 2 ? 'Please type your question.' : '';
+    if (missing) { setNote(missing); setStatus('error'); return; }
+    setNote('');
     setStatus('sending');
     const contact = f.contact.trim();
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
@@ -248,8 +253,9 @@ function Ask() {
           message: `${f.message.trim()}\n\nContact: ${contact}`,
         }),
       });
+      if (!r.ok) setNote('Sorry, that did not go through. Please try again in a moment.');
       setStatus(r.ok ? 'sent' : 'error');
-    } catch { setStatus('error'); } finally { clearTimeout(timer); }
+    } catch { setNote('Could not reach the server. Please check your connection and try again.'); setStatus('error'); } finally { clearTimeout(timer); }
   }
   if (status === 'sent') return <p className="zen-ask-done">Thank you — Shalini will get back to you soon ♡</p>;
   return (
@@ -259,7 +265,7 @@ function Ask() {
       <label>Phone or email<input value={f.contact} onChange={set('contact')} autoComplete="email" /></label>
       <label>Your question<textarea rows="3" value={f.message} onChange={set('message')} /></label>
       <button className="zen-btn" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send question'}</button>
-      {status === 'error' && <p className="zen-message is-error">That did not go through. Please check every field and try again.</p>}
+      {status === 'error' && note && <p className="zen-message is-error">{note}</p>}
     </form>
   );
 }
