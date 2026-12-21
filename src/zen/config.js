@@ -20,8 +20,8 @@ function parsePromos(raw) {
   return promos;
 }
 
-// Always-on codes baked into the build. TEMPORARY test code: delete this line to retire it.
-const BUILT_IN_PROMOS = { EARLYBIRD999: { flat: 1 } };
+// Always-on codes baked into the build. EARLYBIRD999 is a TEMPORARY test code: remove it to retire it.
+const BUILT_IN_PROMOS = { EARLYBIRD999: { flat: 1 }, SAVE5: 5, SAVE10: 10 };
 
 export const ZEN = {
   // Site entry registered in UltimateBackend (content/sites.json). See docs/ZEN_PAYMENTS.md.
