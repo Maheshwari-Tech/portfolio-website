@@ -20,6 +20,9 @@ function parsePromos(raw) {
   return promos;
 }
 
+// Always-on codes baked into the build. TEMPORARY test code: delete this line to retire it.
+const BUILT_IN_PROMOS = { EARLYBIRD999: { flat: 1 } };
+
 export const ZEN = {
   // Site entry registered in UltimateBackend (content/sites.json). See docs/ZEN_PAYMENTS.md.
   siteSlug: process.env.REACT_APP_ZEN_SITE_SLUG || 'sanjay-portfolio',
@@ -34,7 +37,7 @@ export const ZEN = {
     ],
   },
 
-  promos: parsePromos(process.env.REACT_APP_ZEN_PROMO_CODES),
+  promos: { ...parsePromos(process.env.REACT_APP_ZEN_PROMO_CODES), ...BUILT_IN_PROMOS },
 
   // Edit freely - shown in "Made to be written in". Confirm each line matches the printed product.
   paper: [
