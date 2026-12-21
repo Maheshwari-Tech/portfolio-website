@@ -74,6 +74,33 @@ export function verifyPayment(paymentRecordId, payment) {
   });
 }
 
+// Fire-and-forget live-tracking event for the admin dashboard. Never blocks or breaks checkout.
+export function reportActivity(paymentRecordId, event, detail = {}) {
+  if (!paymentRecordId) return;
+  const error = detail.error || {};
+  const metadata = error.metadata || {};
+  const body = {
+    payment_record_id: paymentRecordId,
+    event,
+    error_code: error.code,
+    error_description: error.description,
+    error_reason: error.reason,
+    error_source: error.source,
+    error_step: error.step,
+    method: metadata.method || detail.method,
+    provider_payment_id: metadata.payment_id || detail.providerPaymentId,
+    ...(detail.note ? { error_description: detail.note } : {}),
+  };
+  try {
+    fetch(`${ZEN.apiBase}/v1/sites/${ZEN.siteSlug}/payments/activity`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      keepalive: true,
+    }).catch(() => {});
+  } catch (_) { /* tracking must never affect the buyer */ }
+}
+
 export function openCheckout({ order, onSuccess, onFailure, onDismiss }) {
   if (!window.Razorpay) throw new PaymentError('The secure payment window is still loading.');
   let submitted = false;

@@ -7,6 +7,7 @@ import {
   loadCheckoutScript,
   newIdempotencyKey,
   openCheckout,
+  reportActivity,
   verifyPayment,
 } from './payments';
 
@@ -131,6 +132,7 @@ function Order() {
       }
       setState('checkout');
       setMessage('Complete the payment in the secure Razorpay window.');
+      reportActivity(order.payment.id, 'checkout_opened');
       openCheckout({
         order: { ...order.checkout, prefill: { name: customer.name, email: customer.email, contact: customer.phone } },
         onSuccess: async (payment) => {
@@ -143,15 +145,18 @@ function Order() {
             setState('success');
             setMessage('');
           } catch (error) {
+            reportActivity(order.payment.id, 'verify_failed', { note: error.message, providerPaymentId: payment.razorpay_payment_id });
             setState('error');
             setMessage(error.message || 'We could not verify the payment. If money was deducted it will be reconciled automatically — please email me before retrying.');
           }
         },
         onFailure: (failure) => {
+          reportActivity(order.payment.id, 'payment_failed', { error: failure?.error });
           setState('error');
           setMessage(failure?.error?.description || 'Razorpay could not complete the payment. You have not been charged.');
         },
         onDismiss: () => {
+          reportActivity(order.payment.id, 'checkout_dismissed');
           setState('idle');
           setMessage('Checkout closed. No payment was taken.');
         },
