@@ -8,6 +8,7 @@ import {
   newIdempotencyKey,
   openCheckout,
   reportActivity,
+  reportFunnel,
   verifyPayment,
 } from './payments';
 
@@ -99,7 +100,7 @@ function Order() {
     setPromoNote('');
   }
 
-  const set = (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value }));
+  const set = (field) => (event) => { reportFunnel('order_started'); setForm((f) => ({ ...f, [field]: event.target.value })); };
 
   async function pay(event) {
     event.preventDefault();
@@ -107,6 +108,7 @@ function Order() {
     const problem = firstProblem();
     if (problem) { setState('error'); setMessage(problem); return; }
     setMessage('');
+    reportFunnel('pay_clicked');
     const customer = { name: form.name.trim(), email: form.email.trim().toLowerCase(), phone: form.phone.trim() };
     const address = `${form.address.trim().replace(/\s+/g, ' ')} - ${form.pincode.trim()}`.slice(0, 240);
     const metadata = { source: 'zen-journal', product: 'ZEN 2027', option: option.id, quantity: String(qty), address, ...(promo ? { promo: promo.code, promo_percent: String(promo.percent) } : {}) };
@@ -277,6 +279,7 @@ function Ask() {
 
 export default function ZenPage() {
   useEffect(() => {
+    reportFunnel('page_view');
     const previous = document.title;
     document.title = 'ZEN 2027 Weekly Journal · by Shalini';
     const meta = document.querySelector('meta[name="description"]');

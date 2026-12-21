@@ -101,6 +101,21 @@ export function reportActivity(paymentRecordId, event, detail = {}) {
   } catch (_) { /* tracking must never affect the buyer */ }
 }
 
+// Anonymous funnel step (visit / started the form / clicked pay), counted once per browser session.
+export function reportFunnel(step) {
+  try {
+    const key = `zen-funnel-${step}`;
+    if (window.sessionStorage.getItem(key)) return;
+    window.sessionStorage.setItem(key, '1');
+    fetch(`${ZEN.apiBase}/v1/sites/${ZEN.siteSlug}/payments/funnel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ step }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch (_) { /* analytics must never affect the buyer */ }
+}
+
 export function openCheckout({ order, onSuccess, onFailure, onDismiss }) {
   if (!window.Razorpay) throw new PaymentError('The secure payment window is still loading.');
   let submitted = false;
