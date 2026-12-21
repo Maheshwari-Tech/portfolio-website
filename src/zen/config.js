@@ -4,7 +4,7 @@ const envPrice = Number(process.env.REACT_APP_ZEN_PRICE_INR);
 const unit = Number.isFinite(envPrice) && envPrice > 0 ? envPrice : 999;
 
 // Promo codes come from one build-time environment variable:
-//   REACT_APP_ZEN_PROMO_CODES="CODE1:10,CODE2:20,CODE3:30"   (code:percent-off, comma separated)
+//   REACT_APP_ZEN_PROMO_CODES="CODE1:10,CODE2:20,CODE3:30"   (code:percent-off, comma separated; CODE:=1 makes the whole order cost Rs 1)
 // Codes are case-insensitive. Unset or empty = no promo codes accepted.
 // Note: this is a front-end build variable, so it ends up inside the shipped JavaScript. It keeps codes
 // from being guessed, not from a determined developer reading the bundle.
@@ -12,6 +12,8 @@ function parsePromos(raw) {
   const promos = {};
   String(raw || '').split(',').forEach((entry) => {
     const [code, pct] = entry.split(':').map((x) => (x || '').trim());
+    // "CODE:=1" is a flat-price code: the whole order costs that many rupees.
+    if (/^=\d+$/.test(pct || '') && Number(pct.slice(1)) >= 1) { if (code) promos[code.toUpperCase()] = { flat: Number(pct.slice(1)) }; return; }
     const percent = Number(pct);
     if (code && Number.isInteger(percent) && percent > 0 && percent <= 90) promos[code.toUpperCase()] = percent;
   });

@@ -54,7 +54,7 @@ function Order() {
   const option = ZEN.product.options.find((o) => o.id === optionId);
   const qty = option.qty;
   const price = option.priceInr;
-  const discount = promo ? Math.round((price * promo.percent) / 100) : 0;
+  const discount = !promo ? 0 : promo.flat ? Math.max(0, price - promo.flat) : Math.round((price * promo.percent) / 100);
   const total = price - discount;
   const busy = ['creating', 'checkout', 'verifying'].includes(state);
 
@@ -84,9 +84,9 @@ function Order() {
   function applyPromo() {
     const code = promoInput.trim().toUpperCase();
     if (!code) return;
-    const percent = ZEN.promos[code];
-    if (percent) {
-      setPromo({ code, percent });
+    const entry = ZEN.promos[code];
+    if (entry) {
+      setPromo(typeof entry === 'object' ? { code, percent: 0, flat: entry.flat } : { code, percent: entry });
       setPromoNote('');
     } else {
       setPromo(null);
@@ -111,7 +111,7 @@ function Order() {
     reportFunnel('pay_clicked');
     const customer = { name: form.name.trim(), email: form.email.trim().toLowerCase(), phone: form.phone.trim() };
     const address = `${form.address.trim().replace(/\s+/g, ' ')} - ${form.pincode.trim()}`.slice(0, 240);
-    const metadata = { source: 'zen-journal', product: 'ZEN 2027', option: option.id, quantity: String(qty), address, ...(promo ? { promo: promo.code, promo_percent: String(promo.percent) } : {}) };
+    const metadata = { source: 'zen-journal', product: 'ZEN 2027', option: option.id, quantity: String(qty), address, ...(promo ? { promo: promo.code, promo_percent: String(promo.percent), ...(promo.flat ? { promo_flat_inr: String(promo.flat) } : {}) } : {}) };
 
     // The same retry reuses the same Idempotency-Key so a double click never makes two orders.
     const fingerprint = JSON.stringify([customer, option.id, address, promo ? promo.code : '']);
@@ -213,13 +213,13 @@ function Order() {
             ? <button type="button" className="zen-promo-btn" onClick={clearPromo} disabled={busy}>Remove</button>
             : <button type="button" className="zen-promo-btn" onClick={applyPromo} disabled={busy || !promoInput.trim()}>Apply</button>}
         </div>
-        {promo && <p className="zen-promo-ok">{promo.code} applied — {promo.percent}% off</p>}
+        {promo && <p className="zen-promo-ok">{promo.code} applied — {promo.flat ? `pay just ₹${promo.flat}` : `${promo.percent}% off`}</p>}
         {promoNote && <p className="zen-message is-error">{promoNote}</p>}
       </div>}
 
       <dl className="zen-total">
         {promo && <div><dt>{option.label}</dt><dd>{inr(price)}</dd></div>}
-        {promo && <div className="is-discount"><dt>Promo {promo.code} (−{promo.percent}%)</dt><dd>−{inr(discount)}</dd></div>}
+        {promo && <div className="is-discount"><dt>Promo {promo.code}{promo.flat ? '' : ` (−${promo.percent}%)`}</dt><dd>−{inr(discount)}</dd></div>}
         <div className="is-grand"><dt>Total</dt><dd>{inr(total)}</dd></div>
       </dl>
 
